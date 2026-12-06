@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的趣味小实验</title>
+  <title>我的fun lab</title>
   
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,12 +30,12 @@
       min-height: 100vh;
       padding: 80px 24px;
       position: relative;
-      overflow-x: hidden; /* 防止背景溢出产生滚动条 */
+      overflow-x: hidden;
       background-color: #fff0f6;
     }
 
     /* ========================================= */
-    /* 1. 流动的粉色极光背景 (纯 CSS 实现) */
+    /* 1. 流动的粉色极光背景 */
     /* ========================================= */
     .aurora-bg {
       position: fixed;
@@ -48,7 +48,6 @@
       background: linear-gradient(140deg, #ffd1e6, #fdeaff, #eaf7ff);
     }
 
-    /* 创建两个巨大的模糊光晕，让它们不规则地移动 */
     .aurora-bg::before,
     .aurora-bg::after {
       content: "";
@@ -61,7 +60,7 @@
     .aurora-bg::before {
       width: 60vw;
       height: 60vw;
-      background: #ff9ec4; /* 粉色光晕 */
+      background: #ff9ec4;
       top: -20%;
       left: -10%;
       animation: floatBlob1 15s infinite alternate ease-in-out;
@@ -70,7 +69,7 @@
     .aurora-bg::after {
       width: 50vw;
       height: 50vw;
-      background: #d4ecff; /* 蓝色光晕 */
+      background: #d4ecff;
       bottom: -10%;
       right: -10%;
       animation: floatBlob2 18s infinite alternate ease-in-out;
@@ -105,7 +104,6 @@
       animation: floaty infinite ease-in-out alternate;
     }
 
-    /* 随机分布位置、大小和漂浮节奏 */
     .emoji-bg span:nth-child(1)  { top: 10%; left: 5%;   font-size: 32px; animation-duration: 4s; animation-delay: 0s; }
     .emoji-bg span:nth-child(2)  { top: 15%; left: 25%;  font-size: 20px; animation-duration: 5s; animation-delay: 1s; }
     .emoji-bg span:nth-child(3)  { top: 8%;  left: 50%;  font-size: 40px; animation-duration: 6s; animation-delay: 0.5s; }
@@ -131,13 +129,13 @@
     }
 
     /* ========================================= */
-    /* 3. 页面内容区 (毛玻璃卡片) */
+    /* 3. 页面内容区 */
     /* ========================================= */
     .container {
       max-width: 800px;
       margin: 0 auto;
       position: relative;
-      z-index: 1; /* 确保内容在背景之上 */
+      z-index: 1; 
     }
 
     header {
@@ -150,7 +148,7 @@
       font-weight: 800;
       letter-spacing: -1px;
       margin-bottom: 12px;
-      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8); /* 增加一点文字反光 */
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8); 
     }
 
     .desc {
@@ -174,35 +172,45 @@
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 20px;
-      padding: 28px 24px;
       text-decoration: none;
       color: inherit;
       transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       position: relative;
       overflow: hidden;
-      /* 毛玻璃核心代码 */
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+      padding: 0; /* 去除内边距，让图片贴边 */
+    }
+
+    /* 新增：卡片顶部的图片 */
+    .card-img {
+      width: 100%;
+      height: 160px; /* 固定高度 */
+      object-fit: cover; /* 保证图片等比例填满不变形 */
+      border-bottom: 1px solid var(--card-border);
+      transition: transform 0.4s ease;
+    }
+
+    /* 新增：鼠标悬浮时图片微微放大 */
+    .card:hover .card-img {
+      transform: scale(1.05);
+    }
+
+    /* 新增：文字内容区 */
+    .card-content {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
     }
 
     /* 悬浮效果 */
     .card:hover {
       transform: translateY(-6px);
-      background: rgba(255, 255, 255, 0.85); /* 悬浮时更实一点 */
+      background: rgba(255, 255, 255, 0.85);
       box-shadow: 0 16px 40px rgba(255, 107, 157, 0.15);
       border-color: #fff;
-    }
-
-    .card-emoji {
-      font-size: 44px;
-      margin-bottom: 20px;
-      display: inline-block;
-      transition: transform 0.3s ease;
-    }
-
-    .card:hover .card-emoji {
-      transform: scale(1.15) rotate(8deg);
     }
 
     .card h2 {
@@ -219,16 +227,22 @@
       font-weight: 500;
     }
 
-    /* 占位卡片 */
+    /* 占位卡片保留原样的 Emoji 和内边距 */
     .card.coming-soon {
       opacity: 0.7;
       cursor: not-allowed;
       background: rgba(255, 255, 255, 0.4);
+      padding: 28px 24px; /* 因为没图片，单独加回内边距 */
     }
     .card.coming-soon:hover {
       transform: none;
       box-shadow: none;
       background: rgba(255, 255, 255, 0.4);
+    }
+    .card.coming-soon .card-emoji {
+      font-size: 44px;
+      margin-bottom: 20px;
+      display: inline-block;
     }
 
     /* 移动端适配 */
@@ -255,27 +269,31 @@
   <!-- 3. 内容 -->
   <div class="container">
     <header>
-      <h1>我的趣味小实验 🧪</h1>
-      <p class="desc">一些没什么用，但可能有点好玩的小东西。纯属个人练习。</p>
+      <h1>我的fun lab 🧪</h1>
+      <p class="desc">一些没什么用，但可能有点好玩的小东西。纯属个人练习</p>
     </header>
 
     <div class="grid">
       
-      <!-- 游戏卡片：画圆 -->
+      <!-- 游戏卡片：画圆（已加入图片） -->
       <a href="./perfect-circle.html" class="card">
-        <span class="card-emoji">⭕</span>
-        <h2>画一个完美的圆</h2>
-        <p>测试一下你的手有多稳，看看你能得多少分。</p>
+        <img src="./images/circle.png" class="card-img" alt="画一个完美的圆">
+        <div class="card-content">
+          <h2>画一个完美的圆</h2>
+          <p>听说你的手很稳</p>
+        </div>
       </a>
 
-      <!-- 🟢 新增：密码游戏卡片 -->
+      <!-- 游戏卡片：密码游戏（已加入图片） -->
       <a href="./password-game.html" class="card">
-        <span class="card-emoji">🔐</span>
-        <h2>变态密码测试</h2>
-        <p>你以为设置个密码很简单？</p>
+        <img src="./images/password.png" class="card-img" alt="变态密码测试">
+        <div class="card-content">
+          <h2>变态密码测试</h2>
+          <p>你以为设置个密码很简单？</p>
+        </div>
       </a>
 
-      <!-- 占位卡片 -->
+      <!-- 占位卡片（保留原样） -->
       <div class="card coming-soon">
         <span class="card-emoji">🥚</span>
         <h2>下一个游戏...</h2>
