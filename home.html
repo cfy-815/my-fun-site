@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>我的趣味小实验</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --text-main: #2a2035;
+      --text-muted: #6b5a75;
+      --card-bg: rgba(255, 255, 255, 0.65); /* 半透明卡片 */
+      --card-border: rgba(255, 255, 255, 0.9);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      padding: 80px 24px;
+      position: relative;
+      overflow-x: hidden; /* 防止背景溢出产生滚动条 */
+      background-color: #fff0f6;
+    }
+
+    /* ========================================= */
+    /* 1. 流动的粉色极光背景 (纯 CSS 实现) */
+    /* ========================================= */
+    .aurora-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: -2;
+      overflow: hidden;
+      background: linear-gradient(140deg, #ffd1e6, #fdeaff, #eaf7ff);
+    }
+
+    /* 创建两个巨大的模糊光晕，让它们不规则地移动 */
+    .aurora-bg::before,
+    .aurora-bg::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(100px);
+      opacity: 0.8;
+    }
+
+    .aurora-bg::before {
+      width: 60vw;
+      height: 60vw;
+      background: #ff9ec4; /* 粉色光晕 */
+      top: -20%;
+      left: -10%;
+      animation: floatBlob1 15s infinite alternate ease-in-out;
+    }
+
+    .aurora-bg::after {
+      width: 50vw;
+      height: 50vw;
+      background: #d4ecff; /* 蓝色光晕 */
+      bottom: -10%;
+      right: -10%;
+      animation: floatBlob2 18s infinite alternate ease-in-out;
+    }
+
+    @keyframes floatBlob1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(20vw, 15vh) scale(1.1); }
+    }
+
+    @keyframes floatBlob2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-20vw, -15vh) scale(1.2); }
+    }
+
+    /* ========================================= */
+    /* 2. 满屏漂浮的 Emoji 背景 */
+    /* ========================================= */
+    .emoji-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .emoji-bg span {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0.6;
+      filter: drop-shadow(0 4px 6px rgba(255, 150, 180, 0.2));
+      animation: floaty infinite ease-in-out alternate;
+    }
+
+    /* 随机分布位置、大小和漂浮节奏 */
+    .emoji-bg span:nth-child(1)  { top: 10%; left: 5%;   font-size: 32px; animation-duration: 4s; animation-delay: 0s; }
+    .emoji-bg span:nth-child(2)  { top: 15%; left: 25%;  font-size: 20px; animation-duration: 5s; animation-delay: 1s; }
+    .emoji-bg span:nth-child(3)  { top: 8%;  left: 50%;  font-size: 40px; animation-duration: 6s; animation-delay: 0.5s; }
+    .emoji-bg span:nth-child(4)  { top: 20%; left: 75%;  font-size: 26px; animation-duration: 4.5s; animation-delay: 2s; }
+    .emoji-bg span:nth-child(5)  { top: 12%; right: 5%;  font-size: 36px; animation-duration: 5.5s; animation-delay: 1.5s; }
+    .emoji-bg span:nth-child(6)  { top: 40%; left: 8%;   font-size: 28px; animation-duration: 4s; animation-delay: 0.2s; }
+    .emoji-bg span:nth-child(7)  { top: 35%; left: 20%;  font-size: 18px; animation-duration: 6s; animation-delay: 2.5s; }
+    .emoji-bg span:nth-child(8)  { top: 45%; right: 10%; font-size: 34px; animation-duration: 5s; animation-delay: 1s; }
+    .emoji-bg span:nth-child(9)  { top: 38%; right: 25%; font-size: 22px; animation-duration: 4s; animation-delay: 3s; }
+    .emoji-bg span:nth-child(10) { bottom: 25%; left: 12%; font-size: 38px; animation-duration: 5.5s; animation-delay: 0.8s; }
+    .emoji-bg span:nth-child(11) { bottom: 30%; left: 30%; font-size: 20px; animation-duration: 4.5s; animation-delay: 2.2s; }
+    .emoji-bg span:nth-child(12) { bottom: 20%; right: 15%; font-size: 32px; animation-duration: 6s; animation-delay: 1.2s; }
+    .emoji-bg span:nth-child(13) { bottom: 35%; right: 30%; font-size: 24px; animation-duration: 4s; animation-delay: 0.3s; }
+    .emoji-bg span:nth-child(14) { bottom: 8%;  left: 5%;   font-size: 30px; animation-duration: 5s; animation-delay: 1.8s; }
+    .emoji-bg span:nth-child(15) { bottom: 10%; left: 40%;  font-size: 18px; animation-duration: 4.2s; animation-delay: 0s; }
+    .emoji-bg span:nth-child(16) { bottom: 5%;  right: 5%;  font-size: 36px; animation-duration: 5.8s; animation-delay: 2.5s; }
+    .emoji-bg span:nth-child(17) { top: 60%; left: 2%;   font-size: 28px; animation-duration: 4.8s; animation-delay: 1.5s; }
+    .emoji-bg span:nth-child(18) { top: 65%; right: 2%;  font-size: 22px; animation-duration: 5.2s; animation-delay: 0.5s; }
+
+    @keyframes floaty {
+      0%   { transform: translateY(0) rotate(-10deg); }
+      100% { transform: translateY(-30px) rotate(15deg); }
+    }
+
+    /* ========================================= */
+    /* 3. 页面内容区 (毛玻璃卡片) */
+    /* ========================================= */
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1; /* 确保内容在背景之上 */
+    }
+
+    header {
+      margin-bottom: 48px;
+      text-align: left;
+    }
+
+    h1 {
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+      text-shadow: 0 2px 10px rgba(255, 255, 255, 0.8); /* 增加一点文字反光 */
+    }
+
+    .desc {
+      font-size: 18px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    /* 网格布局 */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 24px;
+    }
+
+    /* 半透明卡片 */
+    .card {
+      display: flex;
+      flex-direction: column;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+      overflow: hidden;
+      /* 毛玻璃核心代码 */
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+    }
+
+    /* 悬浮效果 */
+    .card:hover {
+      transform: translateY(-6px);
+      background: rgba(255, 255, 255, 0.85); /* 悬浮时更实一点 */
+      box-shadow: 0 16px 40px rgba(255, 107, 157, 0.15);
+      border-color: #fff;
+    }
+
+    .card-emoji {
+      font-size: 44px;
+      margin-bottom: 20px;
+      display: inline-block;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .card-emoji {
+      transform: scale(1.15) rotate(8deg);
+    }
+
+    .card h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      font-weight: 500;
+    }
+
+    /* 占位卡片 */
+    .card.coming-soon {
+      opacity: 0.7;
+      cursor: not-allowed;
+      background: rgba(255, 255, 255, 0.4);
+    }
+    .card.coming-soon:hover {
+      transform: none;
+      box-shadow: none;
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 600px) {
+      body { padding: 40px 16px; }
+      h1 { font-size: 32px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 流动的渐变光晕 -->
+  <div class="aurora-bg"></div>
+
+  <!-- 2. 漂浮的 Emoji -->
+  <div class="emoji-bg" aria-hidden="true">
+    <span>🍞</span><span>🌼</span><span>🧸</span><span>✨</span><span>🌸</span>
+    <span>🐻</span><span>🍓</span><span>🐱</span><span>☁️</span><span>🍰</span>
+    <span>⭐</span><span>🐰</span><span>🍭</span><span>🐣</span><span>🎀</span>
+    <span>🍩</span><span>🦄</span><span>🍬</span>
+  </div>
+
+  <!-- 3. 内容 -->
+  <div class="container">
+    <header>
+      <h1>我的趣味小实验 🧪</h1>
+      <p class="desc">一些没什么用，但可能有点好玩的小东西。纯属个人练习。</p>
+    </header>
+
+    <div class="grid">
+      
+      <!-- 游戏卡片：画圆 -->
+      <a href="./perfect-circle.html" class="card">
+        <span class="card-emoji">⭕</span>
+        <h2>画一个完美的圆</h2>
+        <p>测试一下你的手有多稳，看看你能得多少分。</p>
+      </a>
+
+      <!-- 占位卡片 -->
+      <div class="card coming-soon">
+        <span class="card-emoji">🥚</span>
+        <h2>下一个游戏...</h2>
+        <p>还在构思中，敬请期待。</p>
+      </div>
+
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>画一个完美的圆 · Perfect Circle</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Mono:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink:      #5a4a6a; 
+      --muted:    #b49ac0; 
+      --accent:   #ff6b9d; 
+      --accent-2: #ff9ec4; 
+      --reference:#ffd9e8; 
+      --card:     #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: linear-gradient(140deg, #fff5f9 0%, #fdeaff 50%, #eaf7ff 100%);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    /* 铺满全屏的可爱小表情背景 */
+    .emoji-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .emoji-bg span {
+      position: absolute;
+      font-size: 24px;
+      opacity: 0.6;
+      filter: drop-shadow(0 4px 6px rgba(255, 150, 180, 0.2));
+      animation: floaty infinite ease-in-out alternate;
+    }
+
+    .emoji-bg span:nth-child(1)  { top: 10%; left: 5%;   font-size: 32px; animation-duration: 4s; animation-delay: 0s; }
+    .emoji-bg span:nth-child(2)  { top: 15%; left: 25%;  font-size: 20px; animation-duration: 5s; animation-delay: 1s; }
+    .emoji-bg span:nth-child(3)  { top: 8%;  left: 50%;  font-size: 40px; animation-duration: 6s; animation-delay: 0.5s; }
+    .emoji-bg span:nth-child(4)  { top: 20%; left: 75%;  font-size: 26px; animation-duration: 4.5s; animation-delay: 2s; }
+    .emoji-bg span:nth-child(5)  { top: 12%; right: 5%;  font-size: 36px; animation-duration: 5.5s; animation-delay: 1.5s; }
+    .emoji-bg span:nth-child(6)  { top: 40%; left: 8%;   font-size: 28px; animation-duration: 4s; animation-delay: 0.2s; }
+    .emoji-bg span:nth-child(7)  { top: 35%; left: 20%;  font-size: 18px; animation-duration: 6s; animation-delay: 2.5s; }
+    .emoji-bg span:nth-child(8)  { top: 45%; right: 10%; font-size: 34px; animation-duration: 5s; animation-delay: 1s; }
+    .emoji-bg span:nth-child(9)  { top: 38%; right: 25%; font-size: 22px; animation-duration: 4s; animation-delay: 3s; }
+    .emoji-bg span:nth-child(10) { bottom: 25%; left: 12%; font-size: 38px; animation-duration: 5.5s; animation-delay: 0.8s; }
+    .emoji-bg span:nth-child(11) { bottom: 30%; left: 30%; font-size: 20px; animation-duration: 4.5s; animation-delay: 2.2s; }
+    .emoji-bg span:nth-child(12) { bottom: 20%; right: 15%; font-size: 32px; animation-duration: 6s; animation-delay: 1.2s; }
+    .emoji-bg span:nth-child(13) { bottom: 35%; right: 30%; font-size: 24px; animation-duration: 4s; animation-delay: 0.3s; }
+    .emoji-bg span:nth-child(14) { bottom: 8%;  left: 5%;   font-size: 30px; animation-duration: 5s; animation-delay: 1.8s; }
+    .emoji-bg span:nth-child(15) { bottom: 10%; left: 40%;  font-size: 18px; animation-duration: 4.2s; animation-delay: 0s; }
+    .emoji-bg span:nth-child(16) { bottom: 5%;  right: 5%;  font-size: 36px; animation-duration: 5.8s; animation-delay: 2.5s; }
+    .emoji-bg span:nth-child(17) { top: 60%; left: 2%;   font-size: 28px; animation-duration: 4.8s; animation-delay: 1.5s; }
+    .emoji-bg span:nth-child(18) { top: 65%; right: 2%;  font-size: 22px; animation-duration: 5.2s; animation-delay: 0.5s; }
+    .emoji-bg span:nth-child(19) { top: 85%; left: 20%;  font-size: 40px; animation-duration: 6.5s; animation-delay: 2s; }
+    .emoji-bg span:nth-child(20) { top: 80%; right: 25%; font-size: 26px; animation-duration: 4s; animation-delay: 1s; }
+
+    @keyframes floaty {
+      0%   { transform: translateY(0) rotate(-8deg); }
+      100% { transform: translateY(-30px) rotate(12deg); }
+    }
+
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      z-index: -2;
+      pointer-events: none;
+    }
+    body::before {
+      width: 400px; height: 400px;
+      top: -100px; left: -100px;
+      background: #ffd1e6;
+      opacity: 0.9;
+    }
+    body::after {
+      width: 450px; height: 450px;
+      bottom: -150px; right: -150px;
+      background: #d4ecff;
+      opacity: 0.9;
+    }
+
+    /* ============ 标题区 ============ */
+    header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 6vw, 40px);
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: 1px;
+    }
+
+    .title-emoji {
+      display: inline-block;
+      animation: bob 2.5s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50%      { transform: translateY(-8px) rotate(5deg); }
+    }
+
+    .subtitle {
+      margin-top: 8px;
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* ============ 画布 ============ */
+    .canvas-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    canvas {
+      background: var(--card);
+      border: 4px dashed #ffd1e6;
+      border-radius: 24px;
+      box-shadow: 0 16px 40px rgba(255, 130, 180, 0.15), inset 0 0 0 1px #fff;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* ============ 结果区（已修复被挡问题） ============ */
+    .result {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-top: 24px;
+      min-height: 150px; /* 加大高度，防止挤压 */
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      border-radius: 20px;
+      padding: 20px 40px;
+      box-shadow: 0 8px 24px rgba(255, 130, 180, 0.1);
+    }
+
+    .reaction {
+      font-size: 54px;
+      line-height: 1;
+      margin-bottom: 8px;
+      animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(0); opacity: 0; }
+      60%  { transform: scale(1.3); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .score-line {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .score-value {
+      font-family: 'Space Mono', monospace;
+      font-size: 52px;
+      font-weight: 700;
+      color: #ff6b9d;
+    }
+
+    .score-unit {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .score-comment {
+      margin-top: 10px;
+      font-size: 16px;
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.5; 
+    }
+
+    /* ============ 按钮 ============ */
+    .retry-btn {
+      position: relative;
+      z-index: 1;
+      margin-top: 10px; 
+      padding: 12px 32px;
+      font-size: 16px;
+      font-weight: 800;
+      font-family: inherit;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 24px rgba(255, 107, 157, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .retry-btn:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 28px rgba(255, 107, 157, 0.5);
+    }
+
+    .retry-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="emoji-bg" aria-hidden="true">
+    <span>🍞</span><span>🌼</span><span>🧸</span><span>✨</span><span>🌸</span>
+    <span>🐻</span><span>🍓</span><span>🐱</span><span>☁️</span><span>🍰</span>
+    <span>⭐</span><span>🐰</span><span>🍭</span><span>🐣</span><span>🎀</span>
+    <span>🍩</span><span>🦄</span><span>🍬</span><span>🌷</span><span>🍪</span>
+  </div>
+
+  <header>
+    <h1>画一个完美的圆 <span class="title-emoji">🐳</span></h1>
+    <p class="subtitle">测试一下你的手有多稳～</p>
+  </header>
+
+  <div class="canvas-wrap">
+    <canvas id="canvas" aria-label="绘图区域"></canvas>
+  </div>
+
+  <section id="result" class="result hidden">
+    <div id="reaction" class="reaction">🥔</div>
+    <div class="score-line">
+      <span id="scoreValue" class="score-value">0.0</span>
+      <span class="score-unit">分</span>
+    </div>
+    <p id="scoreComment" class="score-comment"></p>
+  </section>
+
+  <button id="retryButton" class="retry-btn hidden" type="button">再试一次 🎨</button>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STROKE_COLOR = "#ff6b9d";
+      const REFERENCE_COLOR = "#ffd9e8";
+      const LINE_WIDTH = 4;
+      const MAX_SIZE = 600;
+      const MIN_SIZE = 200;
+      const REF_RATIO = 0.42;
+      const MIN_POINTS = 8;
+      const MIN_RADIUS_RATIO = 0.05;
+
+      const canvas = document.getElementById("canvas");
+      const ctx = canvas.getContext("2d");
+      const resultEl = document.getElementById("result");
+      const reactionEl = document.getElementById("reaction");
+      const scoreEl = document.getElementById("scoreValue");
+      const commentEl = document.getElementById("scoreComment");
+      const retryBtn = document.getElementById("retryButton");
+
+      let cssSize = 0;
+      let isDrawing = false;
+      let finished = false;
+      let points = [];
+
+      let audioCtx = null;
+      function initAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      }
+
+      let lastSoundTime = 0;
+      function playScratchSound() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        if (now - lastSoundTime < 0.04) return; 
+        lastSoundTime = now;
+        const bufferSize = audioCtx.sampleRate * 0.05;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const source = audioCtx.createBufferSource();
+        source.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 600;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        source.start(now);
+      }
+
+      function playResultSound(score) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const baseFreq = score >= 90 ? 880 : (score >= 80 ? 660 : 440);
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(baseFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.1);
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.linearRampToValueAtTime(0.15, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+
+      function computeSize() {
+        const sidePadding = 40;
+        const verticalReserve = 340; 
+        const widthAvail = window.innerWidth - sidePadding;
+        const heightAvail = window.innerHeight - verticalReserve;
+        return Math.max(MIN_SIZE, Math.floor(Math.min(MAX_SIZE, widthAvail, heightAvail)));
+      }
+
+      function setupCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        cssSize = computeSize();
+        canvas.style.width = cssSize + "px";
+        canvas.style.height = cssSize + "px";
+        canvas.width = Math.round(cssSize * dpr);
+        canvas.height = Math.round(cssSize * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        ctx.lineWidth = LINE_WIDTH;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = STROKE_COLOR;
+        ctx.fillStyle = STROKE_COLOR;
+
+        renderAll();
+      }
+
+      function renderReferenceCircle() {
+        const center = cssSize / 2;
+        const radius = cssSize * REF_RATIO;
+        ctx.save();
+        ctx.strokeStyle = REFERENCE_COLOR;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.arc(center, center, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderAll() {
+        ctx.clearRect(0, 0, cssSize, cssSize);
+        renderReferenceCircle();
+        if (points.length > 0) renderStroke(points);
+      }
+
+      function renderStroke(pts) {
+        if (pts.length === 0) return;
+        ctx.beginPath();
+        ctx.arc(pts[0].x, pts[0].y, LINE_WIDTH / 2, 0, Math.PI * 2);
+        ctx.fill();
+        if (pts.length === 1) return;
+
+        let lastMid = { x: pts[0].x, y: pts[0].y };
+        for (let i = 1; i < pts.length; i++) {
+          const prev = pts[i - 1], curr = pts[i];
+          const midX = (prev.x + curr.x) / 2, midY = (prev.y + curr.y) / 2;
+          ctx.beginPath();
+          ctx.moveTo(lastMid.x, lastMid.y);
+          ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+          ctx.stroke();
+          lastMid = { x: midX, y: midY };
+        }
+        const last = pts[pts.length - 1];
+        ctx.beginPath();
+        ctx.moveTo(lastMid.x, lastMid.y);
+        ctx.lineTo(last.x, last.y);
+        ctx.stroke();
+      }
+
+      function getPosition(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      }
+
+      function onDown(e) {
+        if (e.type.indexOf("touch") === 0 && e.cancelable) e.preventDefault();
+        if (finished) return;
+        initAudio();
+        const pos = getPosition(e);
+        isDrawing = true;
+        points = [{ x: pos.x, y: pos.y }];
+        ctx.fillStyle = STROKE_COLOR;
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, LINE_WIDTH / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function onMove(e) {
+        if (!isDrawing) return;
+        if (e.type.indexOf("touch") === 0 && e.cancelable) e.preventDefault();
+        const pos = getPosition(e);
+        const prev = points[points.length - 1];
+        if (Math.hypot(pos.x - prev.x, pos.y - prev.y) < 2) return;
+        points.push({ x: pos.x, y: pos.y });
+        playScratchSound();
+
+        if (points.length === 2) {
+          const p0 = points[0], p1 = points[1];
+          const midX = (p0.x + p1.x) / 2, midY = (p0.y + p1.y) / 2;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(p0.x, p0.y, midX, midY);
+          ctx.stroke();
+        } else {
+          const p0 = points[points.length - 3];
+          const p1 = points[points.length - 2];
+          const p2 = points[points.length - 1];
+          const prevMidX = (p0.x + p1.x) / 2, prevMidY = (p0.y + p1.y) / 2;
+          const midX = (p1.x + p2.x) / 2, midY = (p1.y + p2.y) / 2;
+          ctx.beginPath();
+          ctx.moveTo(prevMidX, prevMidY);
+          ctx.quadraticCurveTo(p1.x, p1.y, midX, midY);
+          ctx.stroke();
+        }
+      }
+
+      function onUp(e) {
+        if (!isDrawing) return;
+        if (e.type.indexOf("touch") === 0 && e.cancelable) e.preventDefault();
+        isDrawing = false;
+        const last = points[points.length - 1];
+        if (points.length > 1) {
+          const prev = points[points.length - 2];
+          ctx.beginPath();
+          ctx.moveTo((prev.x + last.x) / 2, (prev.y + last.y) / 2);
+          ctx.lineTo(last.x, last.y);
+          ctx.stroke();
+        }
+        finished = true;
+        evaluate(points);
+      }
+
+      function fitCircle(pts) {
+        const n = pts.length;
+        let sumX = 0, sumY = 0;
+        for (let i = 0; i < n; i++) { sumX += pts[i].x; sumY += pts[i].y; }
+        const meanX = sumX / n, meanY = sumY / n;
+        let suu = 0, svv = 0, suv = 0, su3 = 0, sv3 = 0;
+        for (let i = 0; i < n; i++) {
+          const u = pts[i].x - meanX, v = pts[i].y - meanY;
+          suu += u * u; svv += v * v; suv += u * v;
+          const w = u * u + v * v;
+          su3 += u * w; sv3 += v * w;
+        }
+        const det = suu * svv - suv * suv;
+        let uc = 0, vc = 0;
+        if (Math.abs(det) > 1e-9) {
+          uc = 0.5 * (svv * su3 - suv * sv3) / det;
+          vc = 0.5 * (suu * sv3 - suv * su3) / det;
+        }
+        const cx = meanX + uc, cy = meanY + vc;
+        let rSum = 0;
+        for (let i = 0; i < n; i++) rSum += Math.hypot(pts[i].x - cx, pts[i].y - cy);
+        return { cx, cy, r: rSum / n };
+      }
+
+      function evaluate(pts) {
+        if (pts.length < MIN_POINTS) {
+          showResult("—", "画得有点短，试试绕满一整圈。", "🥺", 0);
+          return;
+        }
+        const circle = fitCircle(pts);
+        if (circle.r < cssSize * MIN_RADIUS_RATIO) {
+          showResult("—", "画得有点短，试试画大一点。", "🥺", 0);
+          return;
+        }
+        const distances = pts.map(p => Math.hypot(p.x - circle.cx, p.y - circle.cy));
+        const mean = distances.reduce((a, b) => a + b, 0) / distances.length;
+        const variance = distances.reduce((a, d) => a + (d - mean) ** 2, 0) / distances.length;
+        const stddev = Math.sqrt(variance);
+        const rawScore = Math.max(0, 100 - (stddev / mean) * 100);
+        const score = Math.round(rawScore * 10) / 10;
+
+        let comment = "", reaction = "";
+        if (score >= 95) { comment = "你是圆神！"; reaction = "😍"; }
+        else if (score >= 90) { comment = "非常完美，手稳如老狗。"; reaction = "🥰"; }
+        else if (score >= 80) { comment = "很不错，但还能更好。"; reaction = "😊"; }
+        else if (score >= 60) { comment = "勉强算个圆，有点手抖哦。"; reaction = "🙂"; }
+        else { comment = "你画的是土豆吗？"; reaction = "🥔"; }
+
+        showResult(score.toFixed(1), comment, reaction, score);
+      }
+
+      function showResult(scoreText, commentText, reaction, score) {
+        reactionEl.textContent = reaction;
+        scoreEl.textContent = scoreText;
+        commentEl.textContent = commentText;
+        resultEl.classList.remove("hidden");
+        retryBtn.classList.remove("hidden");
+        playResultSound(score);
+      }
+
+      function reset() {
+        isDrawing = false;
+        finished = false;
+        points = [];
+        resultEl.classList.add("hidden");
+        retryBtn.classList.add("hidden");
+        renderAll();
+      }
+
+      canvas.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      canvas.addEventListener("touchstart", onDown, { passive: false });
+      canvas.addEventListener("touchmove", onMove, { passive: false });
+      canvas.addEventListener("touchend", onUp, { passive: false });
+      canvas.addEventListener("touchcancel", onUp, { passive: false });
+      retryBtn.addEventListener("click", reset);
+      window.addEventListener("resize", setupCanvas);
+
+      setupCanvas();
+    })();
+  </script>
+</body>
+</html>
